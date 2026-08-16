@@ -10,30 +10,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract EmmyWIZ project
+      - name: Extract project
         run: |
           unzip -o EmmyWIZ-APK-Project-1.zip -d project
           cp -r project/* .
           cp -r project/.[!.]* . 2>/dev/null || true
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - name: Java
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
+      - name: Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
       - name: Build APK
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --stacktrace --info
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: EmmyWIZ-APK
